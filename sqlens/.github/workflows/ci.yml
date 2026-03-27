@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check API
+        run: npm run typecheck -w packages/api
+
+      - name: Type-check Web
+        run: npm run typecheck -w packages/web
+
+      - name: Run tests
+        run: npm run test -w packages/api

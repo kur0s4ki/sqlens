@@ -1,0 +1,48 @@
+services:
+  web:
+    build:
+      context: ./packages/web
+      target: deps
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./packages/web:/app
+      - /app/node_modules
+    env_file: .env
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+
+  api:
+    build:
+      context: ./packages/api
+      target: deps
+    command: npx tsx watch src/index.ts
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./packages/api:/app
+      - /app/node_modules
+    env_file: .env
+    environment:
+      - PORT=3001
+      - FRONTEND_URL=http://localhost:3000
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - api
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,10 @@
+# Development: use localhost
+# Production: replace with your domain
+
+sqlens.{$DOMAIN:localhost} {
+	reverse_proxy web:3000
+}
+
+api.sqlens.{$DOMAIN:localhost} {
+	reverse_proxy api:3001
+}
