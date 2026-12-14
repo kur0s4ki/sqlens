@@ -70,20 +70,20 @@ Analysis results (rule findings, Claude suggestions, estimated plan) are stored 
 Tenant isolation operates at two layers:
 
 1. **Express middleware**: Validates the JWT and extracts `user_id`. The API only returns data belonging to the authenticated user.
-2. **Supabase RLS**: Policies enforce `auth.uid() = user_id` on every table. Even if middleware is bypassed (e.g., direct database access), RLS prevents cross-user access.
+2. **Supabase RLS**: Policies enforce `auth.uid() = user_id` for anyone who reaches the database directly with the public (anon) key.
 
-This defense-in-depth is standard practice for multi-user SaaS.
+The two layers cover different paths. The API connects with the service key, which bypasses RLS, so inside the API the `user_id` filter on each query is what separates users. Shared analyses are read through the API only, by share ID.
 
 ### Why guest mode
 
-Unauthenticated users can analyze queries but results are not persisted. This is a demo-first design decision — a hiring manager should be able to paste a query and see results without creating an account. The "Sign in with GitHub to save and share" banner provides a natural upgrade path.
+Unauthenticated users can analyze queries but results are not persisted. This is a demo-first design decision — a visitor should be able to paste a query and see results without creating an account. The "Sign in with GitHub to save and share" banner provides a natural upgrade path.
 
 ## Claude API Budget Strategy
 
 | Mode | Model | Max tokens | Rate limit | Cost/analysis |
 |------|-------|-----------|------------|---------------|
 | Standard | claude-haiku-4-5 | 1024 | 30/user/day | ~$0.001 |
-| Deep | claude-sonnet-4-5 | 2048 | 3/user/day | ~$0.015 |
+| Deep | claude-sonnet-5-5 | 16000 (thinking included) | 3/user/day | $0.16 at most |
 
 Budget controls:
 - **SHA-256 caching**: Identical query+schema+model combinations return cached results

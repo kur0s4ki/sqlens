@@ -1,3 +1,11 @@
+*.tsbuildinfo
+.DS_Store
 .claude/
+.env
+.env.local
+.next/
 .omc/
+Thumbs.db
+dist/
+node_modules/
 portfolio-project-strategy.md

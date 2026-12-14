@@ -10,7 +10,7 @@ const client = new Anthropic({ apiKey: env.CLAUDE_API_KEY });
 const cache = new Map<string, ClaudeSuggestion[]>();
 
 const HAIKU_MODEL = "claude-haiku-4-5-20251001";
-const SONNET_MODEL = "claude-sonnet-4-5-20250514";
+const SONNET_MODEL = "claude-sonnet-5-5";
 
 const suggestionSchema = z.object({
   type: z.enum(["index", "rewrite", "schema", "general"]),
@@ -100,8 +100,9 @@ Analyze this query and provide optimization suggestions as JSON.`;
   try {
     const response = await client.messages.create({
       model,
-      max_tokens: deepAnalysis ? 2048 : 1024,
-      temperature: 0,
+      // Sonnet 5.5 thinks before it answers: thinking counts towards
+      // max_tokens, and a custom temperature is rejected with a 400.
+      ...(deepAnalysis ? { max_tokens: 16000 } : { max_tokens: 1024, temperature: 0 }),
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: userMessage }],
     });
